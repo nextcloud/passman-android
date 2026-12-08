@@ -106,7 +106,7 @@
     <string name="period">Zeitraum</string>
     <string name="value">Wert</string>
     <string name="faq">FAQ</string>
-    <string name="secret">Geheim</string>
+    <string name="secret">Geheimnis</string>
     <string name="issuer">Ersteller</string>
     <string name="error_parsing_qr_code">Fehler beim Verarbeiten des QR-Codes</string>
     <string name="camera_permission_denied">Kamerazugriff verweigert</string>
