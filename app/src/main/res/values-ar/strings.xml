@@ -41,6 +41,7 @@
     <string name="add_custom_field">إضافة حقل مخصص </string>
     <string name="unlock_passman">إلغاء قفل تطبيق إدارة كلمات المرور Passman</string>
     <string name="unlock_passman_message_device_auth">يرجى المصادقة للوصول إلى تطبيق إدارة كلمات المرور Passman</string>
+    <string name="app_security">أمان التطبيق</string>
     <string name="app_start_password">كلمة مرور بدء التطبيق</string>
     <string name="app_start_password_android_auth_description">تمكين مصادقة مستخدم آندرويد عند بدء التطبيق</string>
     <string name="wait_while_encrypting">انتظر ريثما يتم التشفير ...</string>
@@ -62,8 +63,17 @@
     <string name="cancel">إلغاء</string>
     <string name="enable_credential_list_icons">تمكين أيقونة قائمة بيانات الاعتماد</string>
     <string name="credential_icon">أيقونة بيانات الاعتماد</string>
+    <string name="color_password_characters">تمييز أحرف كلمة المرور</string>
+    <string name="color_password_characters_description">تلوين الأحرف في كلمات المرور المكشوفة</string>
+    <string name="choose_password_digit_color">اختر لون التمييز</string>
     <string name="highlight_color_digits">أرقام</string>
+    <string name="highlight_color_symbols">الرموز</string>
+    <string name="highlight_color_uppercase">الأحرف الكبيرة</string>
+    <string name="highlight_color_lowercase">الأحرف الصغيرة</string>
     <string name="clear_clipboard_delay">مسح الحافظة (بعد ثوان)</string>
+    <string name="vault_auto_lock_delay">القفل التلقائي للخزينة (بعد دقائق)</string>
+    <string name="vault_locked_notification_title">الخزينة مقفلة</string>
+    <string name="security_channel_name">أمان الخزينة</string>
     <string name="generate_password">توليد كلمة مرور</string>
     <string name="generate_password_to_clipboard">قم بإنشاء كلمة مرور عشوائية وانسخها إلى الحافظة</string>
     <string name="enable_password_generator_shortcut_description">تفعيل اختصار الوصول السريع لتطبيق مولد كلمة المرور</string>
@@ -97,4 +107,8 @@
     <string name="automatic_autofill_vault_description">حدِّد الخيار \"تلقائي Automatic\" إذا كنت تريد توفير الاستكمال التلقائي فقط عندما تكون هنالك خزنة عاملة و مفتوحة في التطبيق</string>
     <string name="autofill_manual_search_fallback">البحث اليدوي عن حيثيات الدخول كخيار احتياطي للاستكمال التلقائي</string>
     <string name="set_as_autofill_service">تعيين كخدمة للاستكمال التلقائي</string>
-    </resources>
+    <string name="algorithm">الخوارزمية</string>
+    <string name="enable_case_insensitive_credential_label_sort">تفعيل ترتيب بيانات الاعتماد دون تمييز حالة الأحرف</string>
+    <string name="credential_list_sort_settings">إعدادات ترتيب قائمة بيانات الاعتماد</string>
+    <string name="restore_custom_credential_sort_order">استعادة الترتيب المخصص لبيانات الاعتماد</string>
+</resources>
