@@ -629,6 +629,7 @@ public class PasswordListActivity extends BaseActivity implements
     }
 
     void refreshButtonPressed() {
+        certificatePrompt.allowRetry();
         boolean atLeastOneFragmentIsVisible = false;
         for (Fragment x : getSupportFragmentManager().getFragments()) {
             if (x.isVisible()) {

@@ -74,6 +74,12 @@
     - But don't forget that the security of the saved passwords depends on the access protection of your Android phone if you store your vault password on the device!
 
 ## How can I use a self signed certificate to connect the my Nextcloud server?
+With **Manual Login** on Android 7 or later, Passman can ask you to verify a server certificate when Android cannot find a trusted issuer. Compare the SHA-256 fingerprint with your administrator over a separate trusted channel. Cancel if you cannot verify it. The certificate must be in date and match the server name.
+
+Passman remembers the exact certificate for that host and port. If a replacement certificate still has an unknown issuer, verify it again. To remove approvals, open **Settings → Nextcloud connection settings → Forget trusted server certificates**. With **Nextcloud Single Sign On**, the Nextcloud Files app handles certificate trust.
+
+Alternatively, you can install a custom CA in Android.
+
 - Since version 1.0.0 the app supports user CA (certificate authority) certificates (requires at least Android 7 / API level 24).
 - The custom CA has to be imported in the Android trusted certificates section.
     - It should be somewhere like `Android Settings -> Security -> Install certificate from storage`

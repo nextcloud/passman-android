@@ -11,6 +11,11 @@
     <string name="wrongNCUrl">Incorrect Nextcloud backend URL or unable to connect</string>
     <string name="wrongNCSettings">Settings incorrect</string>
     <string name="net_error">Network error</string>
+    <string name="server_certificate_title">Verify server certificate</string>
+    <string name="server_certificate_details">Android could not verify the certificate for\n%1$s\n\nSomeone could be impersonating your server. Confirm the SHA-256 fingerprint with your server administrator through a separate, trusted channel before continuing.\n\nValid from %2$s to %3$s\n\nSHA-256 fingerprint\n%4$s\n\nPassman will remember only this certificate for this server.</string>
+    <string name="trust_server_certificate">Trust certificate</string>
+    <string name="forget_server_certificates">Forget trusted server certificates</string>
+    <string name="forget_server_certificates_message">Remove all certificate approvals saved by Passman? You may need to verify your server again.</string>
     <string name="net_error_dialog_description">Could not connect to the server!\nChanges cannot be saved without a working server connection.</string>
     <string name="unlock">Unlock</string>
     <string name="wrong_vault_pw">Wrong vault password</string>
