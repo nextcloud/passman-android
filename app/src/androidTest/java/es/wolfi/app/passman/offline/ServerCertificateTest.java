@@ -1,14 +1,15 @@
-package es.wolfi.passman.API;
+package es.wolfi.app.passman.offline;
 
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.matcher.RootMatchers.isDialog;
-import static androidx.test.espresso.matcher.ViewMatchers.withText;
+import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
+import android.preference.PreferenceManager;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
@@ -28,7 +29,6 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.math.BigInteger;
 import java.net.InetAddress;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -44,19 +44,20 @@ import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLServerSocket;
 import javax.net.ssl.SSLSocket;
 
-import es.wolfi.app.passman.R;
 import es.wolfi.app.passman.SettingsCache;
 import es.wolfi.app.passman.activities.LoginActivity;
+import es.wolfi.passman.API.Core;
+import es.wolfi.passman.API.ServerCertificate;
 import es.wolfi.utils.KeyStoreUtils;
 
 @SdkSuppress(minSdkVersion = 24)
-public class ServerCertificateTest {
+public class ServerCertificateTest extends Core {
     @Test
     public void concurrentReadsShareOnePromptAndSubsequentReadsReuseApproval() throws Exception {
         Context context = ApplicationProvider.getApplicationContext();
         org.junit.Assume.assumeFalse(ServerCertificate.hasApprovals(context));
         new SettingsCache().loadSharedPreferences(context);
-        KeyStoreUtils.initialize(SettingsCache.getSharedPreferences());
+        KeyStoreUtils.initialize(PreferenceManager.getDefaultSharedPreferences(context));
         KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
         generator.initialize(2048);
         KeyPair keys = generator.generateKeyPair();
@@ -64,66 +65,72 @@ public class ServerCertificateTest {
         X509Certificate leaf = certificate(keys, "localhost", now - 60000, now + 3600000);
         KeyStore store = KeyStore.getInstance(KeyStore.getDefaultType());
         store.load(null, null);
-        char[] password = "test".toCharArray();
-        store.setKeyEntry("server", keys.getPrivate(), password, new X509Certificate[]{leaf});
+        char[] keyPassword = "test".toCharArray();
+        store.setKeyEntry("server", keys.getPrivate(), keyPassword, new X509Certificate[]{leaf});
         KeyManagerFactory kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
-        kmf.init(store, password);
+        kmf.init(store, keyPassword);
         SSLContext tls = SSLContext.getInstance("TLS");
         tls.init(kmf.getKeyManagers(), null, null);
 
-        String previousUser = Core.getAPIUsername();
-        String previousPassword = Core.getAPIPassword();
+        String previousHost = Core.host;
+        String previousInternal = Core.host_internal;
+        String previousUser = Core.username;
+        String previousPassword = Core.password;
+        org.junit.Assume.assumeTrue(Core.ssoAccount == null);
         try (SSLServerSocket listener = (SSLServerSocket) tls.getServerSocketFactory()
                      .createServerSocket(0, 10, InetAddress.getByName("127.0.0.1"));
              ActivityScenario<LoginActivity> scenario = ActivityScenario.launch(LoginActivity.class)) {
-            URL url = new URL("https://localhost:" + listener.getLocalPort() + "/");
-            ServerCertificate certificate = new ServerCertificate(url, leaf);
+            Core.setAPIHost("https://localhost:" + listener.getLocalPort());
             CountDownLatch failedHandshakes = new CountDownLatch(2);
             AtomicInteger received = new AtomicInteger();
             new Thread(() -> serve(listener, failedHandshakes, received)).start();
-            Core.setAPIUsername("test");
-            Core.setAPIPassword("test");
+            Core.username = "test";
+            Core.password = "test";
             CountDownLatch success = new CountDownLatch(3);
             scenario.onActivity(activity -> {
-                read(activity, url, success);
-                read(activity, url, success);
+                Core.requestInternalAPIGET(activity, "version", (e, result) -> {
+                    if ("{}".equals(result)) success.countDown();
+                });
+                read(activity, success);
             });
             assertTrue(failedHandshakes.await(10, TimeUnit.SECONDS));
             assertEquals(0, received.get());
-            assertFalse(certificate.isApproved(context));
-            onView(withText(R.string.trust_server_certificate)).inRoot(isDialog()).perform(click());
-            scenario.onActivity(activity -> read(activity, url, success));
+            assertFalse(ServerCertificate.hasApprovals(context));
+            onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click());
+            scenario.onActivity(activity -> read(activity, success));
             assertTrue(success.await(10, TimeUnit.SECONDS));
             assertEquals(3, received.get());
-            assertTrue(certificate.isApproved(context));
+            assertTrue(ServerCertificate.hasApprovals(context));
             ServerCertificate.forgetAll(context);
-            assertFalse(certificate.isApproved(context));
+            assertFalse(ServerCertificate.hasApprovals(context));
 
             CountDownLatch cancelled = new CountDownLatch(1);
-            scenario.onActivity(activity -> readExpectingFailure(activity, url, cancelled));
-            onView(withText(android.R.string.cancel)).inRoot(isDialog()).perform(click());
+            scenario.onActivity(activity -> readExpectingFailure(activity, cancelled));
+            onView(withId(android.R.id.button2)).inRoot(isDialog()).perform(click());
             assertTrue("Cancellation must complete the read", cancelled.await(5, TimeUnit.SECONDS));
             // The next automatic read should fail without another dialog.
             CountDownLatch denied = new CountDownLatch(1);
-            scenario.onActivity(activity -> readExpectingFailure(activity, url, denied));
+            scenario.onActivity(activity -> readExpectingFailure(activity, denied));
             assertTrue("Automatic read must fail without prompting", denied.await(5, TimeUnit.SECONDS));
-            assertFalse(certificate.isApproved(context));
+            assertFalse(ServerCertificate.hasApprovals(context));
             assertEquals(3, received.get());
         } finally {
             ServerCertificate.forgetAll(context);
-            Core.setAPIUsername(previousUser);
-            Core.setAPIPassword(previousPassword);
+            Core.host = previousHost;
+            Core.host_internal = previousInternal;
+            Core.username = previousUser;
+            Core.password = previousPassword;
         }
     }
 
-    private static void readExpectingFailure(LoginActivity activity, URL url, CountDownLatch denied) {
-        new ManualHttpClient(activity, url).read(activity, url, (e, result) -> {
+    private static void readExpectingFailure(LoginActivity activity, CountDownLatch denied) {
+        Core.requestAPIGET(activity, "vaults", (e, result) -> {
             if (e != null) denied.countDown();
         });
     }
 
-    private static void read(LoginActivity activity, URL url, CountDownLatch success) {
-        new ManualHttpClient(activity, url).read(activity, url, (e, result) -> {
+    private static void read(LoginActivity activity, CountDownLatch success) {
+        Core.requestAPIGET(activity, "vaults", (e, result) -> {
             if ("{}".equals(result)) success.countDown();
         });
     }

@@ -10,6 +10,7 @@ import java.security.cert.CertPathValidatorException;
 import java.security.cert.CertificateException;
 import java.security.cert.PKIXReason;
 import java.security.cert.X509Certificate;
+import java.util.Collection;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -23,6 +24,7 @@ import javax.net.ssl.TrustManagerFactory;
 import javax.net.ssl.X509ExtendedTrustManager;
 
 import cz.msebera.android.httpclient.conn.ssl.SSLSocketFactory;
+import cz.msebera.android.httpclient.conn.util.InetAddressUtils;
 
 /** A single manual HTTP client's TLS policy. Never changes the process-wide trust store. */
 @RequiresApi(24)
@@ -77,9 +79,20 @@ final class ServerTrustManager extends X509ExtendedTrustManager {
         if (!missingTrustAnchor(failure)) return false;
         for (X509Certificate certificate : chain) certificate.checkValidity();
         X509Certificate leaf = chain[0];
+        // No trust anchor means the platform can fail before checking the leaf's usage.
+        // Require a TLS signing key if the certificate limits how its key may be used.
+        boolean[] keyUsage = leaf.getKeyUsage();
+        if (keyUsage != null && (keyUsage.length == 0 || !keyUsage[0])) return false;
         List<String> usage = leaf.getExtendedKeyUsage();
         if (leaf.getBasicConstraints() >= 0 || leaf.hasUnsupportedCriticalExtension()
                 || (usage != null && !usage.contains("1.3.6.1.5.5.7.3.1") && !usage.contains("2.5.29.37.0"))) {
+            return false;
+        }
+        // Apache's legacy verifier falls back to the common name without a SAN of
+        // the requested type. Never use that fallback for a user-approved certificate.
+        int nameType = InetAddressUtils.isIPv4Address(peer) || peer.contains(":") ? 7 : 2;
+        Collection<List<?>> names = leaf.getSubjectAlternativeNames();
+        if (names == null || names.stream().noneMatch(name -> Integer.valueOf(nameType).equals(name.get(0)))) {
             return false;
         }
         try {

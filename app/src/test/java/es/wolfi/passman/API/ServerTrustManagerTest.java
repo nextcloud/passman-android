@@ -8,6 +8,7 @@ import org.bouncycastle.asn1.x500.X500Name;
 import org.bouncycastle.asn1.x509.Extension;
 import org.bouncycastle.asn1.x509.GeneralName;
 import org.bouncycastle.asn1.x509.GeneralNames;
+import org.bouncycastle.asn1.x509.KeyUsage;
 import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter;
 import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder;
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
@@ -45,12 +46,49 @@ public class ServerTrustManagerTest {
     }
 
     private static X509Certificate certificate(KeyPair keys, String host, long start, long end) throws Exception {
+        return certificate(keys, host, start, end, new GeneralName(GeneralName.dNSName, host), null);
+    }
+
+    private static X509Certificate certificate(KeyPair keys, String host, long start, long end,
+                                               GeneralName altName, KeyUsage usage) throws Exception {
         X500Name name = new X500Name("CN=" + host);
-        return new JcaX509CertificateConverter().getCertificate(
-                new JcaX509v3CertificateBuilder(name, BigInteger.ONE, new Date(start), new Date(end), name, keys.getPublic())
-                        .addExtension(Extension.subjectAlternativeName, false,
-                                new GeneralNames(new GeneralName(GeneralName.dNSName, host)))
-                        .build(new JcaContentSignerBuilder("SHA256withRSA").build(keys.getPrivate())));
+        JcaX509v3CertificateBuilder builder = new JcaX509v3CertificateBuilder(name, BigInteger.ONE,
+                new Date(start), new Date(end), name, keys.getPublic());
+        if (altName != null) builder.addExtension(Extension.subjectAlternativeName, false, new GeneralNames(altName));
+        if (usage != null) builder.addExtension(Extension.keyUsage, true, usage);
+        return new JcaX509CertificateConverter().getCertificate(builder.build(
+                new JcaContentSignerBuilder("SHA256withRSA").build(keys.getPrivate())));
+    }
+
+    @Test
+    public void matchingCommonNameCannotReplaceASubjectAlternativeName() throws Exception {
+        X509Certificate cnOnly = certificate(keys, HOST, NOW - 60000, NOW + 60000, null, null);
+        assertFalse(ServerTrustManager.canConfirm(server, HOST, 443, new X509Certificate[]{cnOnly}, UNKNOWN));
+        X509Certificate differentIp = certificate(keys, "127.0.0.1", NOW - 60000, NOW + 60000,
+                new GeneralName(GeneralName.dNSName, HOST), null);
+        assertFalse(ServerTrustManager.canConfirm(new URL("https://127.0.0.1"), "127.0.0.1", 443,
+                new X509Certificate[]{differentIp}, UNKNOWN));
+    }
+
+    @Test
+    public void matchesTheAlternativeNameEvenWhenTheCommonNameDiffers() throws Exception {
+        X509Certificate dns = certificate(keys, "other.example.org", NOW - 60000, NOW + 3600000,
+                new GeneralName(GeneralName.dNSName, HOST), new KeyUsage(KeyUsage.digitalSignature));
+        assertTrue(ServerTrustManager.canConfirm(server, HOST, 443, new X509Certificate[]{dns}, UNKNOWN));
+        X509Certificate ip = certificate(keys, HOST, NOW - 60000, NOW + 3600000,
+                new GeneralName(GeneralName.iPAddress, "127.0.0.1"), null);
+        assertTrue(ServerTrustManager.canConfirm(new URL("https://127.0.0.1:8443"), "127.0.0.1", 8443,
+                new X509Certificate[]{ip}, UNKNOWN));
+        X509Certificate mismatch = certificate(keys, HOST, NOW - 60000, NOW + 3600000,
+                new GeneralName(GeneralName.dNSName, "other.example.org"), null);
+        assertFalse(ServerTrustManager.canConfirm(server, HOST, 443, new X509Certificate[]{mismatch}, UNKNOWN));
+    }
+
+    @Test
+    public void rejectsKeysLimitedToCertificateSigning() throws Exception {
+        X509Certificate signingOnly = certificate(keys, HOST, NOW - 60000, NOW + 60000,
+                new GeneralName(GeneralName.dNSName, HOST), new KeyUsage(KeyUsage.keyCertSign));
+        assertFalse(ServerTrustManager.canConfirm(server, HOST, 443, new X509Certificate[]{signingOnly}, UNKNOWN));
     }
 
     @Test
@@ -81,6 +119,8 @@ public class ServerTrustManagerTest {
         X509Certificate future = certificate(keys, HOST, NOW + 3600000, NOW + 7200000);
         assertThrows(CertificateExpiredException.class, () -> ServerTrustManager.canConfirm(
                 server, HOST, 443, new X509Certificate[]{expired}, UNKNOWN));
+        assertThrows(CertificateExpiredException.class, () -> ServerTrustManager.canConfirm(
+                server, HOST, 443, new X509Certificate[]{leaf, expired}, UNKNOWN));
         assertThrows(CertificateNotYetValidException.class, () -> ServerTrustManager.canConfirm(
                 server, HOST, 443, new X509Certificate[]{future}, UNKNOWN));
     }

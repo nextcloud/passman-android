@@ -115,6 +115,7 @@ public class PasswordListActivity extends BaseActivity implements
     private ClipboardManager.OnPrimaryClipChangedListener onPrimaryClipChangedListener;
     private int lastCredentialListPosition = 0;
     private final LocalNetworkPermission localNetworkPermission = new LocalNetworkPermission(this);
+    private ProgressDialog loginProgress;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -153,6 +154,18 @@ public class PasswordListActivity extends BaseActivity implements
         VaultLockManager.getInstance((PassmanApp) getApplication()).updateConfig(settings.getInt(SettingValues.VAULT_AUTO_LOCK_DELAY.toString(), 0));
     }
 
+    @Override
+    protected void onDestroy() {
+        if (loginProgress != null) {
+            // The certificate prompt and its callbacks belong to this activity. Restart
+            // authentication on recreation instead of leaving an empty vault screen.
+            ProgressUtils.dismiss(loginProgress);
+            loginProgress = null;
+            running = false;
+        }
+        super.onDestroy();
+    }
+
     private void initialAuthentication(boolean skipKeyguard) {
         if (!skipKeyguard && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP &&
                 settings.getBoolean(SettingValues.ENABLE_APP_START_DEVICE_PASSWORD.toString(), false)) {
@@ -167,14 +180,14 @@ public class PasswordListActivity extends BaseActivity implements
                 initialAuthentication(true);
             }
         } else {
-            final ProgressDialog progress = ProgressUtils.showLoadingSequence(this);
-            progress.show();
+            loginProgress = ProgressUtils.showLoadingSequence(this);
 
             localNetworkPermission.request(getManualLoginServerHost(), () -> Core.checkLogin(this, false, new FutureCallback<Boolean>() {
                 @Override
                 public void onCompleted(Exception e, Boolean loggedIn) {
-                    // To dismiss the dialog
-                    ProgressUtils.dismiss(progress);
+                    if (isDestroyed() || isFinishing()) return;
+                    ProgressUtils.dismiss(loginProgress);
+                    loginProgress = null;
 
                     attachClipboardListener();
 

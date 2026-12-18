@@ -53,13 +53,13 @@ final class ManualHttpClient extends AsyncHttpClient {
                 // The handshake has ended. No TLS thread waits for the dialog. Only replay a GET,
                 // once, with the same URL and credentials, and verify the new handshake again.
                 prompted = true;
-                activity.confirmServerCertificate(certificate, accepted -> {
+                activity.runOnUiThread(() -> activity.confirmServerCertificate(certificate, accepted -> {
                     if (accepted) {
                         get(url.toString(), this);
                     } else {
                         super.onFailure(statusCode, headers, body, failure);
                     }
-                });
+                }));
             }
         });
     }
