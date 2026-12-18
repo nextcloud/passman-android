@@ -113,7 +113,7 @@
     <string name="local_network_permission_denied">Zonder het recht om apparaten in het lokale netwerk te benaderen, kan Passman geen verbinding maken met je Nextcloud-server.</string>
     <string name="no_matching_credentials_or_fields_found">Geen overeenkomende inloggegevens of automatisch in te vullen velden gevonden</string>
     <string name="no_active_vault_add_credential_error">Geen actieve kluis. Kan geen inloggegevens toevoegen!</string>
-    <string name="automatic_autofill_vault_description">Kies automatisch als automatisch invullen alleen moet werken wanneer een kluis in de app geopend en ontgrendeld is</string>
+    <string name="automatic_autofill_vault_description">Selecteer automatisch als automatisch invullen alleen moet werken wanneer een kluis in de app geopend en ontgrendeld is</string>
     <string name="autofill_manual_search_fallback">Handmatig zoeken naar inloggegevens als terugvaloptie voor automatisch invullen</string>
     <string name="set_as_autofill_service">Instellen als service voor automatisch invullen</string>
     <string name="algorithm">Algoritme</string>
