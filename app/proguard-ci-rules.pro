@@ -14,6 +14,16 @@
 # only R$id, keeping all R classes would keep every resource and disable the resource shrinking
 -keep class es.wolfi.app.passman.R$id { public static <fields>; }
 
+# The offline HTTPS test creates a fresh server certificate for each run.
+-keep class org.bouncycastle.cert.jcajce.JcaX509CertificateConverter { public *; }
+-keep class org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder { public *; }
+-keep class org.bouncycastle.cert.X509v3CertificateBuilder { public *; }
+-keep class org.bouncycastle.operator.jcajce.JcaContentSignerBuilder { public *; }
+-keep class org.bouncycastle.asn1.x509.GeneralName { public *; }
+-keep class org.bouncycastle.asn1.x509.GeneralNames { public *; }
+-keep class org.bouncycastle.asn1.x509.Extension { public *; }
+-keep class org.bouncycastle.asn1.x500.X500Name { public *; }
+
 # autofill methods the tests call directly, R8 would inline them into their only caller
 -keep class es.wolfi.app.passman.autofill.AutofillHelper {
     public static *** newCredentialForRequester(...);

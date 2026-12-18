@@ -34,7 +34,6 @@ import androidx.annotation.NonNull;
 
 import com.google.gson.GsonBuilder;
 import com.koushikdutta.async.future.FutureCallback;
-import com.loopj.android.http.AsyncHttpClient;
 import com.loopj.android.http.AsyncHttpResponseHandler;
 import com.nextcloud.android.sso.aidl.NextcloudRequest;
 import com.nextcloud.android.sso.api.AidlNetworkRequest;
@@ -140,57 +139,27 @@ public abstract class Core {
     }
 
     public static void requestInternalAPIGET(Context c, String endpoint, final FutureCallback<String> callback) {
-        setUpAPIIfMissing(c);
-        final AsyncHttpResponseHandler responseHandler = new CoreAPIGETResponseHandler(callback);
-        if (ssoAccount != null) {
-            final Map<String, List<String>> header = new HashMap<>();
-            header.put("Content-Type", Collections.singletonList(JSON_CONTENT_TYPE));
-
-            NextcloudRequest nextcloudRequest = new NextcloudRequest.Builder()
-                    .setMethod("GET")
-                    .setUrl(Uri.encode(API_URL_INTERNAL.concat(endpoint), "/"))
-                    .build();
-            new SyncedRequestTask(nextcloudRequest, ssoAccount, responseHandler, c).execute();
-        } else {
-            AsyncHttpClient client = new AsyncHttpClient();
-            client.setBasicAuth(username, password);
-            client.setConnectTimeout(getConnectTimeout(c));
-            client.setResponseTimeout(getResponseTimeout(c));
-            client.setMaxRetriesAndTimeout(getConnectRetries(c), getConnectTimeout(c));
-            client.addHeader("Content-Type", JSON_CONTENT_TYPE);
-
-            try {
-                client.get(host_internal.concat(endpoint), responseHandler);
-            } catch (Exception e) {
-                responseHandler.onFailure(0, null, null, e);
-            }
-        }
+        requestGet(c, endpoint, true, callback);
     }
 
     public static void requestAPIGET(Context c, String endpoint, final FutureCallback<String> callback) {
-        setUpAPIIfMissing(c);
-        final AsyncHttpResponseHandler responseHandler = new CoreAPIGETResponseHandler(callback);
-        if (ssoAccount != null) {
-            final Map<String, List<String>> header = new HashMap<>();
-            header.put("Content-Type", Collections.singletonList(JSON_CONTENT_TYPE));
+        requestGet(c, endpoint, false, callback);
+    }
 
+    private static void requestGet(Context c, String endpoint, boolean internal, FutureCallback<String> callback) {
+        setUpAPIIfMissing(c);
+        if (ssoAccount != null) {
             NextcloudRequest nextcloudRequest = new NextcloudRequest.Builder()
                     .setMethod("GET")
-                    .setUrl(Uri.encode(API_URL.concat(endpoint), "/"))
+                    .setUrl(Uri.encode((internal ? API_URL_INTERNAL : API_URL).concat(endpoint), "/"))
                     .build();
-            new SyncedRequestTask(nextcloudRequest, ssoAccount, responseHandler, c).execute();
+            new SyncedRequestTask(nextcloudRequest, ssoAccount, new CoreAPIGETResponseHandler(callback), c).execute();
         } else {
-            AsyncHttpClient client = new AsyncHttpClient();
-            client.setBasicAuth(username, password);
-            client.setConnectTimeout(getConnectTimeout(c));
-            client.setResponseTimeout(getResponseTimeout(c));
-            client.setMaxRetriesAndTimeout(getConnectRetries(c), getConnectTimeout(c));
-            client.addHeader("Content-Type", JSON_CONTENT_TYPE);
-
             try {
-                client.get(host.concat(endpoint), responseHandler);
+                URL url = new URL((internal ? host_internal : host).concat(endpoint));
+                new ManualHttpClient(c, url).read(c, url, callback);
             } catch (Exception e) {
-                responseHandler.onFailure(0, null, null, e);
+                new CoreAPIGETResponseHandler(callback).onFailure(0, null, null, e);
             }
         }
     }
@@ -214,11 +183,7 @@ public abstract class Core {
             new SyncedRequestTask(nextcloudRequest, ssoAccount, responseHandler, c).execute();
         } else {
             URL url = new URL(host.concat(endpoint));
-            AsyncHttpClient client = new AsyncHttpClient();
-            client.setBasicAuth(username, password);
-            client.setConnectTimeout(getConnectTimeout(c));
-            client.setResponseTimeout(getResponseTimeout(c));
-            client.setMaxRetriesAndTimeout(getConnectRetries(c), getConnectTimeout(c));
+            ManualHttpClient client = new ManualHttpClient(c, url);
             client.addHeader("Accept", "application/json, text/plain, */*");
 
             StringEntity entity = new StringEntity(jsonPostData.toString());
