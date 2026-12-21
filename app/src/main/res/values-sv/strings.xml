@@ -45,7 +45,7 @@
     <string name="app_start_password">Startlösenord för appen</string>
     <string name="app_start_password_android_auth_description">Kräv Android-autentisering när appen startas</string>
     <string name="app_start_device_credential_only">Kräv enhetens PIN-kod, mönster eller lösenord (ingen biometri)</string>
-    <string name="app_start_device_credential_only_unsupported">Att kräva enhetens PIN-kod, mönster eller lösenord utan biometri kräver Android 11 eller senare</string>
+    <string name="app_start_device_credential_only_unsupported">För att kräva enhetens PIN-kod, mönster eller lösenord utan biometri behövs Android 11 eller senare</string>
     <string name="wait_while_encrypting">Vänta medan kryptering pågår …</string>
     <string name="wait_while_decrypting">Vänta medan dekryptering pågår …</string>
     <string name="wait_while_uploading">Vänta medan uppladdning pågår …</string>
