@@ -21,6 +21,7 @@ import org.json.JSONException;
 
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.util.function.Consumer;
 
 import es.wolfi.app.passman.PassmanApp;
 import es.wolfi.app.passman.R;
@@ -28,6 +29,7 @@ import es.wolfi.app.passman.SettingValues;
 import es.wolfi.app.passman.VaultLockManager;
 import es.wolfi.app.passman.fragments.CredentialAddFragment;
 import es.wolfi.app.passman.fragments.CredentialEditFragment;
+import es.wolfi.passman.API.ServerCertificate;
 import es.wolfi.utils.FileUtils;
 
 public abstract class BaseActivity extends AppCompatActivity {
@@ -35,6 +37,18 @@ public abstract class BaseActivity extends AppCompatActivity {
     public static final int REQUEST_CODE_SCAN_QR_CODE_FOR_OTP_ADD = 8;
 
     private View countdownOverlay;
+    final CertificatePrompt certificatePrompt = new CertificatePrompt();
+
+    public void confirmServerCertificate(ServerCertificate certificate, Consumer<Boolean> callback) {
+        if (isFinishing() || isDestroyed()) return;
+        certificatePrompt.request(this, certificate, callback);
+    }
+
+    @Override
+    protected void onDestroy() {
+        certificatePrompt.destroy();
+        super.onDestroy();
+    }
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {

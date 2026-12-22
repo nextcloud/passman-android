@@ -205,6 +205,7 @@ public class LoginActivity extends BaseActivity {
     }
 
     public void onNextClick() {
+        certificatePrompt.allowRetry();
         Log.e("Login", "begin");
         final String protocol = input_protocol.getSelectedItem().toString().toLowerCase();
         final String hostInput = input_host.getText().toString().trim();

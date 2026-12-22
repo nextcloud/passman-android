@@ -87,6 +87,13 @@
             android:inputType="textPassword"
             tools:ignore="LabelFor" />
 
+        <Button
+            android:id="@+id/forget_server_certificates"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/forget_server_certificates"
+            android:visibility="gone" />
+
     </LinearLayout>
 
 </RelativeLayout>

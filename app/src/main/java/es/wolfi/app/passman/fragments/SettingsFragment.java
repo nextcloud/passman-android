@@ -78,6 +78,7 @@ import es.wolfi.app.passman.SettingsCache;
 import es.wolfi.app.passman.SingleTon;
 import es.wolfi.app.passman.VaultLockManager;
 import es.wolfi.app.passman.activities.PasswordListActivity;
+import es.wolfi.passman.API.ServerCertificate;
 import es.wolfi.passman.API.Vault;
 import es.wolfi.utils.DeviceCredentialAuthentication;
 import es.wolfi.utils.KeyStoreUtils;
@@ -180,6 +181,17 @@ public class SettingsFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_settings, container, false);
 
         manual_server_connection_settings = view.findViewById(R.id.manual_server_connection_settings);
+        Button forgetCertificates = view.findViewById(R.id.forget_server_certificates);
+        if (ServerCertificate.hasApprovals(requireContext())) {
+            forgetCertificates.setVisibility(View.VISIBLE);
+            forgetCertificates.setOnClickListener(button -> new AlertDialog.Builder(requireContext())
+                    .setMessage(R.string.forget_server_certificates_message)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                        ServerCertificate.forgetAll(requireContext());
+                        button.setVisibility(View.GONE);
+                    }).show());
+        }
         sso_settings = view.findViewById(R.id.sso_settings);
 
         FloatingActionButton settingsSaveButton = view.findViewById(R.id.settings_save_button);
