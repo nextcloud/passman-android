@@ -27,7 +27,7 @@
     <string name="error_occurred">S\'ha produït un error</string>
     <string name="update">Actualitzar</string>
     <string name="successfully_updated">S\'ha actualitzat correctament</string>
-    <string name="delete">Eliminar</string>
+    <string name="delete">Suprimeix</string>
     <string name="successfully_deleted">S\'ha suprimit correctament</string>
     <string name="nextcloud_connection_settings">Paràmetres de connexió del Nextcloud</string>
     <string name="app_settings">Paràmetres de l\'aplicació</string>
