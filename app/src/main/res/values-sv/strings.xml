@@ -27,7 +27,7 @@
     <string name="error_occurred">Ett fel uppstod</string>
     <string name="update">Uppdatera</string>
     <string name="successfully_updated">Uppdaterades</string>
-    <string name="delete">Radera</string>
+    <string name="delete">Ta bort</string>
     <string name="successfully_deleted">Togs bort</string>
     <string name="nextcloud_connection_settings">Anslutningsinställningar för Nextcloud</string>
     <string name="app_settings">Appinställningar</string>
