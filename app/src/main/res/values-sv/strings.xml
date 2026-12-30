@@ -5,7 +5,7 @@
     <string name="username">Användarnamn</string>
     <string name="password">Lösenord</string>
     <string name="connect">Anslut</string>
-    <string name="wrongNCUrl">Felaktig Nextcloud-serveradress eller så gick det inte att ansluta</string>
+    <string name="wrongNCUrl">Felaktig URL till Nextcloud-servern eller så gick det inte att ansluta</string>
     <string name="wrongNCSettings">Felaktiga inställningar</string>
     <string name="net_error">Nätverksfel</string>
     <string name="net_error_dialog_description">Det gick inte att ansluta till servern!\nÄndringar kan inte sparas utan en fungerande serveranslutning.</string>
@@ -84,7 +84,7 @@
     <string name="security_channel_name">Valvsäkerhet</string>
     <string name="generate_password">Generera lösenord</string>
     <string name="generate_password_to_clipboard">Skapa ett slumpmässigt lösenord och kopiera det till urklipp</string>
-    <string name="enable_password_generator_shortcut_description">Aktivera appgenvägen till lösenordsgeneratorn</string>
+    <string name="enable_password_generator_shortcut_description">Aktivera genvägen till lösenordsgeneratorn</string>
     <string name="password_generator_require_every_char_type">Kräv att alla teckentyper används</string>
     <string name="password_generator_avoid_ambiguous_chars">Undvik tvetydiga tecken</string>
     <string name="password_generator_use_special_chars">Använd specialtecken</string>
@@ -96,7 +96,7 @@
     <string name="sharing_key_strength">Delningsnyckelns styrka</string>
     <string name="new_vault_name">Nytt namn på valvet</string>
     <string name="offline_cache">Offlinecache</string>
-    <string name="offline_cache_description">Lagra manuellt inlästa krypterade valv i en offlinecache</string>
+    <string name="offline_cache_description">Lagra de krypterade valv som lästs in manuellt i en offlinecache</string>
     <string name="enable_offline_cache">Aktivera offlinecache</string>
     <string name="clear_offline_cache">Rensa offlinecache</string>
     <string name="nextcloud_single_sign_on">Enkel inloggning med Nextcloud</string>

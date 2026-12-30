@@ -56,8 +56,8 @@
     <string name="autofill_createdbyautofillservice">Gemaakt door de service voor automatisch invullen</string>
     <string name="default_autofill_vault">Standaardkluis voor automatisch invullen</string>
     <string name="automatically">automatisch</string>
-    <string name="request_connect_timeout">Time-out voor verbinden bij aanvragen (in seconden)</string>
-    <string name="request_response_timeout">Time-out voor antwoord op aanvragen (in seconden)</string>
+    <string name="request_connect_timeout">Time-out voor verbinden bij verzoeken (in seconden)</string>
+    <string name="request_response_timeout">Time-out voor antwoord op verzoeken (in seconden)</string>
     <string name="expert_settings">Expertinstellingen</string>
     <string name="confirm_credential_deletion">Weet je zeker dat je deze inloggegevens wilt verwijderen?</string>
     <string name="confirm_vault_deletion">Weet je zeker dat je deze kluis wilt verwijderen?</string>
