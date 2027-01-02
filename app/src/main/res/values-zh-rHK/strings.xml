@@ -15,7 +15,7 @@
     <string name="email">電郵地址</string>
     <string name="URL">網址URL</string>
     <string name="description">描述</string>
-    <string name="copied_to_clipboard">已複製文字至剪貼板</string>
+    <string name="copied_to_clipboard">已複製文字至剪貼簿</string>
     <string name="vault_password">保險庫密碼</string>
     <string name="vault_password_save">保存保險庫密碼</string>
     <string name="not_implemented_yet">尚未實施</string>
@@ -72,7 +72,7 @@
     <string name="highlight_color_symbols">符號</string>
     <string name="highlight_color_uppercase">大寫字母</string>
     <string name="highlight_color_lowercase">小寫字母</string>
-    <string name="clear_clipboard_delay">清除剪貼板（秒後）</string>
+    <string name="clear_clipboard_delay">清除剪貼簿（秒後）</string>
     <string name="vault_auto_lock_delay">保險庫自動鎖定（分鐘後）</string>
     <string name="enable_screenshot_protection">在最近使用、螢幕截圖及非安全顯示器上隱藏應用程式內容</string>
     <plurals name="vault_locking_in">
@@ -82,7 +82,7 @@
     <string name="vault_locked_notification_text">目前保險庫因閒置而已自動鎖定。</string>
     <string name="security_channel_name">保險庫安全性</string>
     <string name="generate_password">生成密碼</string>
-    <string name="generate_password_to_clipboard">生成隨機密碼並複製到剪貼板</string>
+    <string name="generate_password_to_clipboard">生成隨機密碼並複製到剪貼簿</string>
     <string name="enable_password_generator_shortcut_description">啟用密碼生成器應用程式捷徑</string>
     <string name="password_generator_require_every_char_type">要求全部字符類型</string>
     <string name="password_generator_avoid_ambiguous_chars">避免模糊字符</string>
